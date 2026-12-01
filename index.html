@@ -324,6 +324,76 @@
     if (Math.abs(distance) > 45) turn(distance < 0 ? 1 : -1);
   }, {passive: true});
 })();</script>
+<!-- Mithi checkout selector: scoped to Books 01 and 02; other books unchanged. -->
+<style id="ssplus-mithi-checkout-styles">
+  #ssplus-mithi-checkout {box-sizing:border-box;width:min(370px,calc(100% - 32px));max-width:370px;max-height:calc(100dvh - 36px);padding:0;border:1px solid rgba(231,175,195,.32);border-radius:12px;background:#101724;color:#f8f5f8;box-shadow:0 22px 70px rgba(0,0,0,.65);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+  #ssplus-mithi-checkout::backdrop {background:rgba(2,4,11,.78);backdrop-filter:blur(3px)}
+  #ssplus-mithi-checkout * {box-sizing:border-box}
+  #ssplus-mithi-checkout .smc-inner {padding:26px;position:relative}
+  #ssplus-mithi-checkout .smc-title {margin:0 30px 8px 0;font-size:17px;line-height:1.35;font-weight:650;color:#fff}
+  #ssplus-mithi-checkout .smc-subtitle {margin:0 0 19px;font-size:13px;color:#b9c1cd}
+  #ssplus-mithi-checkout .smc-close {position:absolute;right:14px;top:12px;border:0;padding:4px 8px;background:transparent;color:#f8f5f8;font-size:25px;cursor:pointer}
+  #ssplus-mithi-checkout .smc-choice {display:block;padding:14px 15px;margin:9px 0;border:1px solid rgba(231,175,195,.3);border-radius:7px;color:#f8f5f8;text-decoration:none;transition:background .15s,border-color .15s}
+  #ssplus-mithi-checkout .smc-choice:hover,#ssplus-mithi-checkout .smc-choice:focus-visible {background:rgba(231,175,195,.09);border-color:#e7afc3}
+  #ssplus-mithi-checkout .smc-choice strong {display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:650}
+  #ssplus-mithi-checkout .smc-choice small {display:block;margin-top:4px;font-size:12px;color:#b9c1cd}
+  @media(prefers-reduced-motion:reduce){#ssplus-mithi-checkout .smc-choice{transition:none}}
+</style>
+<dialog id="ssplus-mithi-checkout" aria-labelledby="smc-heading" aria-describedby="smc-help">
+  <div class="smc-inner">
+    <button type="button" class="smc-close" aria-label="Close purchase options">×</button>
+    <h2 class="smc-title" id="smc-heading">Mithi</h2>
+    <p class="smc-subtitle" id="smc-help">Choose where to purchase</p>
+    <a class="smc-choice smc-gumroad" href="#" target="_blank" rel="noopener noreferrer"><strong><span>Gumroad</span><span aria-hidden="true">↗</span></strong><small>International checkout</small></a>
+    <a class="smc-choice smc-raket" href="#" target="_blank" rel="noopener noreferrer"><strong><span>RaketPH</span><span aria-hidden="true">↗</span></strong><small>Philippine checkout</small></a>
+  </div>
+</dialog>
+<script id="ssplus-mithi-checkout-script">(function () {
+  'use strict';
+  const dialog = document.getElementById('ssplus-mithi-checkout');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  const products = {
+    mithi: {
+      title: 'Ang Ating Mithi ay Magmahalan',
+      gumroad: 'https://sspluscreativestudio.gumroad.com/l/mithi',
+      raket: 'https://www.raket.ph/sspluscreativestudio/products/ang-ating-mithi-ay-magmahalan-or-mithi-book-01'
+    },
+    mithi02: {
+      title: 'Ang Ating Mithi ay Magmalasakit',
+      gumroad: 'https://sspluscreativestudio.gumroad.com/l/mithi-02',
+      raket: 'https://www.raket.ph/sspluscreativestudio/products/ang-ating-mithi-ay-magmalasakit-or-mithi-book-02'
+    }
+  };
+  function bookForLink(link) {
+    const url = link.href;
+    if (url === products.mithi.gumroad) return 'mithi';
+    if (url === products.mithi02.gumroad) return 'mithi02';
+    return null;
+  }
+  function showOptions(bookId) {
+    const book = products[bookId];
+    if (!book) return;
+    dialog.querySelector('.smc-title').textContent = book.title;
+    dialog.querySelector('.smc-gumroad').href = book.gumroad;
+    dialog.querySelector('.smc-raket').href = book.raket;
+    if (!dialog.open) dialog.showModal();
+  }
+  // "Get this" on the shelf and "Get the Full Book" inside the preview.
+  // The third (non-Mithi) book retains its existing Gumroad behavior.
+  document.addEventListener('click', function (event) {
+    const link = event.target.closest('a.books-details-trigger, a.ssbp-buy');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const bookId = bookForLink(link);
+    if (!bookId) return;
+    event.preventDefault();
+    showOptions(bookId);
+  });
+  dialog.querySelector('.smc-close').addEventListener('click', function () { dialog.close(); });
+  dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+  dialog.querySelectorAll('.smc-choice').forEach(function (link) {
+    link.addEventListener('click', function () { dialog.close(); });
+  });
+})();</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5295e1e6908948158667b8c790a9b784"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
